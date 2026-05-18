@@ -41,7 +41,7 @@ from PySide6.QtWidgets import (
     QLabel, QPushButton, QCheckBox, QRadioButton, QComboBox,
     QSlider, QScrollBar, QSpinBox, QProgressBar, QGroupBox,
     QListWidget, QListWidgetItem, QStackedWidget, QSplitter,
-    QFrame, QLineEdit, QButtonGroup, QTextEdit
+    QFrame, QLineEdit, QButtonGroup, QTextEdit, QTabWidget, QScrollArea
 )
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QFont
@@ -711,8 +711,7 @@ class StyleViewer(QGroupBox):
     def _build_preview_pages(self):
         """构建每个控件类型的预览页面。"""
         # 页面 0: QPushButton 预览
-        page0 = self._make_preview_container("QPushButton 各状态预览")
-        btn_layout = QVBoxLayout(page0)
+        page0, btn_layout = self._make_preview_container("QPushButton 各状态预览")
 
         # 普通状态
         btn_normal = QPushButton("普通按钮 (Normal)")
@@ -735,8 +734,7 @@ class StyleViewer(QGroupBox):
         self.stack.addWidget(page0)
 
         # 页面 1: QCheckBox
-        page1 = self._make_preview_container("QCheckBox ::indicator 预览")
-        cb_layout = QVBoxLayout(page1)
+        page1, cb_layout = self._make_preview_container("QCheckBox ::indicator 预览")
         for text in ["选项 Alpha", "选项 Beta (选中)", "选项 Gamma (禁用)"]:
             cb = QCheckBox(text)
             cb.setObjectName("previewCheckBox")
@@ -747,8 +745,7 @@ class StyleViewer(QGroupBox):
         self.stack.addWidget(page1)
 
         # 页面 2: QRadioButton
-        page2 = self._make_preview_container("QRadioButton ::indicator 预览")
-        rb_layout = QVBoxLayout(page2)
+        page2, rb_layout = self._make_preview_container("QRadioButton ::indicator 预览")
         rb_group = QButtonGroup(self)
         for i, text in enumerate(["选项 A", "选项 B", "选项 C"]):
             rb = QRadioButton(text)
@@ -761,8 +758,7 @@ class StyleViewer(QGroupBox):
         self.stack.addWidget(page2)
 
         # 页面 3: QComboBox
-        page3 = self._make_preview_container("QComboBox ::drop-down + ::down-arrow 预览")
-        combo_layout = QVBoxLayout(page3)
+        page3, combo_layout = self._make_preview_container("QComboBox ::drop-down + ::down-arrow 预览")
         combo = QComboBox()
         combo.setObjectName("previewCombo")
         combo.addItems(["选项 1", "选项 2", "选项 3", "选项 4"])
@@ -771,8 +767,7 @@ class StyleViewer(QGroupBox):
         self.stack.addWidget(page3)
 
         # 页面 4: QSlider
-        page4 = self._make_preview_container("QSlider ::groove + ::handle + ::sub-page 预览")
-        slider_layout = QVBoxLayout(page4)
+        page4, slider_layout = self._make_preview_container("QSlider ::groove + ::handle + ::sub-page 预览")
         for orient, label_text in [(Qt.Orientation.Horizontal, "水平滑块"), (Qt.Orientation.Vertical, "垂直滑块")]:
             lbl = QLabel(label_text)
             lbl.setObjectName("previewLabel")
@@ -787,8 +782,7 @@ class StyleViewer(QGroupBox):
         self.stack.addWidget(page4)
 
         # 页面 5: QProgressBar
-        page5 = self._make_preview_container("QProgressBar ::chunk 预览")
-        prog_layout = QVBoxLayout(page5)
+        page5, prog_layout = self._make_preview_container("QProgressBar ::chunk 预览")
         self._preview_progress = QProgressBar()
         self._preview_progress.setObjectName("previewProgress")
         self._preview_progress.setValue(72)
@@ -797,8 +791,7 @@ class StyleViewer(QGroupBox):
         self.stack.addWidget(page5)
 
         # 页面 6: QSpinBox
-        page6 = self._make_preview_container("QSpinBox ::up-button + ::down-button 预览")
-        spin_layout = QVBoxLayout(page6)
+        page6, spin_layout = self._make_preview_container("QSpinBox ::up-button + ::down-button 预览")
         spin = QSpinBox()
         spin.setObjectName("previewSpinBox")
         spin.setRange(0, 999)
@@ -808,8 +801,7 @@ class StyleViewer(QGroupBox):
         self.stack.addWidget(page6)
 
         # 页面 7: QLineEdit
-        page7 = self._make_preview_container("QLineEdit :focus + :read-only 预览")
-        edit_layout = QVBoxLayout(page7)
+        page7, edit_layout = self._make_preview_container("QLineEdit :focus + :read-only 预览")
 
         edit_focus = QLineEdit()
         edit_focus.setObjectName("previewLineEdit")
@@ -825,14 +817,13 @@ class StyleViewer(QGroupBox):
         self.stack.addWidget(page7)
 
     def _make_preview_container(self, title_text):
-        """创建一个预览容器 Frame，包含标题。"""
         frame = QFrame()
         frame.setObjectName("previewFrame")
         layout_v = QVBoxLayout(frame)
         title = QLabel(title_text)
         title.setObjectName("previewTitle")
         layout_v.addWidget(title)
-        return frame
+        return frame, layout_v
 
     def _build_theme_qss(self, theme_name):
         """根据主题名称构建完整的 QSS 字符串。"""
